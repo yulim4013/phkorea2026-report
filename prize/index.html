@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>경품 수령 정보 입력 | PH Korea 2026</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f0fa;
+      min-height: 100vh;
+    }
+    .header {
+      background: #530E82;
+      color: white;
+      padding: 18px 20px;
+      text-align: center;
+    }
+    .header h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+    .header p { font-size: 12px; opacity: 0.8; margin-top: 4px; }
+
+    .container { max-width: 480px; margin: 0 auto; padding: 24px 16px 40px; }
+
+    .step { display: none; }
+    .step.active { display: block; }
+
+    .progress-bar { display: flex; gap: 6px; margin-bottom: 24px; }
+    .progress-dot { height: 4px; flex: 1; border-radius: 2px; background: #ddd; }
+    .progress-dot.done { background: #530E82; }
+
+    .step-title { font-size: 20px; font-weight: 700; color: #1a1a1a; margin-bottom: 6px; }
+    .step-desc { font-size: 14px; color: #666; margin-bottom: 24px; line-height: 1.5; }
+
+    /* Prize buttons */
+    .prize-btn {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 16px;
+      margin-bottom: 10px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .prize-btn:active { transform: scale(0.99); }
+    .prize-btn.selected { border-color: #530E82; background: #f8f0ff; }
+    .prize-rank {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: #530E82;
+      color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 17px;
+      flex-shrink: 0;
+    }
+    .prize-btn.selected .prize-rank { background: #530E82; }
+    .prize-info { margin-left: 14px; }
+    .prize-name { font-size: 15px; font-weight: 600; color: #1a1a1a; }
+    .prize-sub { font-size: 12px; color: #888; margin-top: 3px; }
+
+    /* Nationality buttons */
+    .nat-btn {
+      display: block;
+      width: 100%;
+      padding: 16px 18px;
+      margin-bottom: 10px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .nat-btn.selected { border-color: #530E82; background: #f8f0ff; }
+    .nat-title { font-size: 16px; font-weight: 600; color: #1a1a1a; }
+    .nat-btn.selected .nat-title { color: #530E82; }
+    .nat-desc { font-size: 12px; color: #888; margin-top: 3px; }
+
+    /* Form */
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 14px; font-weight: 600; color: #333; margin-bottom: 7px; }
+    .required { color: #e53e3e; margin-left: 2px; }
+    .form-input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      color: #1a1a1a;
+      background: white;
+      -webkit-appearance: none;
+      transition: border-color 0.15s;
+    }
+    .form-input:focus { outline: none; border-color: #530E82; }
+    .form-hint { font-size: 12px; color: #888; margin-top: 5px; }
+
+    .privacy-box {
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      border-radius: 8px;
+      padding: 13px 15px;
+      margin-bottom: 22px;
+      font-size: 12px;
+      color: #5d4037;
+      line-height: 1.7;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      background: #530E82;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.15s;
+      -webkit-appearance: none;
+    }
+    .btn-primary:disabled { background: #bbb; cursor: not-allowed; }
+    .btn-back {
+      width: 100%;
+      padding: 14px;
+      background: white;
+      color: #530E82;
+      border: 1.5px solid #530E82;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      -webkit-appearance: none;
+    }
+
+    /* Summary */
+    .summary-card { background: white; border-radius: 12px; padding: 4px 20px; margin-bottom: 20px; }
+    .summary-row { display: flex; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-label { font-size: 13px; color: #888; width: 120px; flex-shrink: 0; }
+    .summary-value { font-size: 14px; color: #1a1a1a; font-weight: 500; word-break: break-all; }
+    .summary-highlight {
+      background: #f8f0ff;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .summary-highlight-tier { font-size: 22px; font-weight: 800; color: #530E82; }
+    .summary-highlight-prize { font-size: 14px; color: #555; margin-top: 2px; }
+
+    /* Complete */
+    .complete-wrap { text-align: center; padding: 20px 0; }
+    .complete-icon { font-size: 64px; margin-bottom: 20px; }
+    .complete-title { font-size: 22px; font-weight: 700; color: #530E82; margin-bottom: 10px; }
+    .complete-desc { font-size: 14px; color: #666; line-height: 1.8; }
+    .complete-notice {
+      margin-top: 24px;
+      background: white;
+      border-radius: 12px;
+      padding: 16px 20px;
+      font-size: 14px;
+      color: #333;
+      text-align: left;
+      line-height: 1.7;
+      border-left: 4px solid #530E82;
+    }
+
+    .error-msg { color: #e53e3e; font-size: 13px; margin-top: 8px; }
+
+    /* Loading */
+    .loading {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+    }
+    .loading.show { display: flex; }
+    .loading-box { background: white; border-radius: 16px; padding: 36px; text-align: center; }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 4px solid #eee;
+      border-top-color: #530E82;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-size: 14px; color: #555; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>PH Korea 2026</h1>
+  <p>경품 당첨자 정보 입력</p>
+</div>
+
+<div class="container">
+
+  <!-- STEP 1: 등급 선택 -->
+  <div class="step active" id="step1">
+    <div class="progress-bar">
+      <div class="progress-dot done"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+    </div>
+    <div class="step-title">당첨 등급 선택</div>
+    <div class="step-desc">받으신 경품을 선택해 주세요. <br>
+        Select your prize. </div>
+
+    <button class="prize-btn" onclick="selectPrize(this,'1st','LG Standby me','1')" data-tier="1">
+      <div class="prize-rank">1</div>
+      <div class="prize-info">
+        <div class="prize-name">LG Standby me</div>
+        <div class="prize-sub">1st &middot; 1명</div>
+      </div>
+    </button>
+    <button class="prize-btn" onclick="selectPrize(this,'2nd','Dyson Hair Dryer','2')" data-tier="2">
+      <div class="prize-rank">2</div>
+      <div class="prize-info">
+        <div class="prize-name">Dyson Hair Dryer</div>
+        <div class="prize-sub">2nd &middot; 2명</div>
+      </div>
+    </button>
+    <button class="prize-btn" onclick="selectPrize(this,'3rd','CJ gift card KRW 50,000','3')" data-tier="3">
+      <div class="prize-rank">3</div>
+      <div class="prize-info">
+        <div class="prize-name">CJ gift card KRW 50,000</div>
+        <div class="prize-sub">3rd &middot; 5명</div>
+      </div>
+    </button>
+    <button class="prize-btn" onclick="selectPrize(this,'4th','CJ gift card KRW 30,000','4')" data-tier="4">
+      <div class="prize-rank">4</div>
+      <div class="prize-info">
+        <div class="prize-name">CJ gift card KRW 30,000</div>
+        <div class="prize-sub">4th &middot; 10명</div>
+      </div>
+    </button>
+    <button class="prize-btn" onclick="selectPrize(this,'5th','CJ gift card KRW 10,000','5')" data-tier="5">
+      <div class="prize-rank">5</div>
+      <div class="prize-info">
+        <div class="prize-name">CJ gift card KRW 10,000</div>
+        <div class="prize-sub">5th &middot; 20명</div>
+      </div>
+    </button>
+
+    <button class="btn-primary" id="btn1" onclick="goToStep2()" disabled>다음</button>
+  </div>
+
+  <!-- STEP 2: 국적 선택 -->
+  <div class="step" id="step2">
+    <div class="progress-bar">
+      <div class="progress-dot done"></div>
+      <div class="progress-dot done"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+    </div>
+    <div class="step-title">국적 / 유형 선택</div>
+    <div class="step-desc">해당하는 유형을 선택해 주세요.</div>
+
+    <button class="nat-btn" onclick="selectNat(this,'korean')">
+      <div class="nat-title">한국인</div>
+      <div class="nat-desc">대한민국 국적자</div>
+    </button>
+    <button class="nat-btn" onclick="selectNat(this,'foreigner_domestic')">
+      <div class="nat-title">Foreign National (Korea Resident)</div>
+  
+    </button>
+    <button class="nat-btn" onclick="selectNat(this,'foreigner_overseas')">
+      <div class="nat-title">Foreign National (Overseas Resident)</div>
+      
+    </button>
+
+    <button class="btn-primary" id="btn2" onclick="goToStep3()" disabled>다음</button>
+    <button class="btn-back" onclick="goStep(1)">이전</button>
+  </div>
+
+  <!-- STEP 3: 정보 입력 -->
+  <div class="step" id="step3">
+    <div class="progress-bar">
+      <div class="progress-dot done"></div>
+      <div class="progress-dot done"></div>
+      <div class="progress-dot done"></div>
+      <div class="progress-dot"></div>
+    </div>
+    <div class="step-title">정보 입력</div>
+    <div class="step-desc">경품 제공 및 세금 처리를 위해 정확히 입력해 주세요.</div>
+
+    <div class="privacy-box">
+      <strong>개인정보 수집 안내</strong><br>
+      수집 항목: 이름, 소속, 연락처, 신분증 번호<br>
+      Collected Information: Name, Affiliation, Contact Number, ID Number<br>
+      수집 목적: 경품 제공 및 제세공과금 처리<br>
+      Purpose: Prize delivery and tax withholding processing<br>
+      보유 기간: 세금 신고 완료 후 파기<br>
+      Retention Period: Destroyed upon completion of tax filing
+    </div>
+
+    <!-- 공통 필드 -->
+    <div class="form-group">
+      <label class="form-label">Name <span class="required">*</span></label>
+      <input type="text" class="form-input" id="f_name" placeholder="홍길동" autocomplete="name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Organization <span class="required">*</span></label>
+      <input type="text" class="form-input" id="f_org" placeholder="병원명 / 소속 기관">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Phone Number <span class="required">*</span></label>
+      <input type="tel" class="form-input" id="f_phone" placeholder="010-0000-0000" autocomplete="tel">
+    </div>
+
+    <!-- 한국인 전용: 주민번호 -->
+    <div class="form-group" id="g_ssn" style="display:none">
+      <label class="form-label">주민등록번호 <span class="required">*</span></label>
+      <input type="text" class="form-input" id="f_ssn" placeholder="000000-0000000" maxlength="14" inputmode="numeric" oninput="formatId(this)">
+      <div class="form-hint">숫자만 입력하면 자동으로 하이픈이 추가됩니다</div>
+    </div>
+
+    <!-- 외국인-국내거주 전용: 외국인등록번호 -->
+    <div class="form-group" id="g_alien" style="display:none">
+      <label class="form-label">Foreigner Registration Number <span class="required">*</span></label>
+      <input type="text" class="form-input" id="f_alien" placeholder="000000-0000000" maxlength="14" inputmode="numeric" oninput="formatId(this)">
+      <div class="form-hint">숫자만 입력하면 자동으로 하이픈이 추가됩니다</div>
+    </div>
+
+    <!-- 외국인-해외거주 전용: 여권번호 -->
+    <div class="form-group" id="g_passport" style="display:none">
+      <label class="form-label">Passport Number <span class="required">*</span></label>
+      <input type="text" class="form-input" id="f_passport" placeholder="M12345678" autocomplete="off">
+    </div>
+
+    <!-- 외국인 공통: 주소 -->
+    <div class="form-group" id="g_addr" style="display:none">
+      <label class="form-label">Address <span class="required">*</span></label>
+      <input type="text" class="form-input" id="f_addr" placeholder="Residence Address" autocomplete="street-address">
+    </div>
+
+    <div id="form_error" class="error-msg"></div>
+
+    <button class="btn-primary" onclick="goToConfirm()">Next</button>
+    <button class="btn-back" onclick="goStep(2)">Previous</button>
+  </div>
+
+  <!-- STEP 4: 확인 -->
+  <div class="step" id="step4">
+    <div class="progress-bar">
+      <div class="progress-dot done"></div>
+      <div class="progress-dot done"></div>
+      <div class="progress-dot done"></div>
+      <div class="progress-dot done"></div>
+    </div>
+    <div class="step-title">Confirm Information</div>
+    <div class="step-desc">Please confirm the information below before submitting.</div>
+
+    <div id="summary_highlight" class="summary-highlight"></div>
+    <div class="summary-card" id="summary_card"></div>
+
+    <button class="btn-primary" onclick="submitForm()">Submit</button>
+    <button class="btn-back" onclick="goStep(3)">Edit</button>
+  </div>
+
+  <!-- STEP 5: 완료 -->
+  <div class="step" id="step5">
+    <div class="complete-wrap">
+      <div class="complete-icon">🎉</div>
+      <div class="complete-title">Submit Complete!</div>
+      <div class="complete-desc">Information has been submitted successfully.</div>
+      <div class="complete-notice">
+        Please inform the operations staff that the submission is complete.<br>
+        Information about prize collection and tax processing will be contacted individually in the future.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Loading overlay -->
+<div class="loading" id="loading">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <div class="loading-text">제출 중...</div>
+  </div>
+</div>
+
+<script>
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbwPBMfTCJ-C6xPoEkLNXlFdGMvIDpZv0dPcvVLFOfbag8xE2C0UP-2T55bRq9Re389cpg/exec'; // GAS 배포 후 업데이트
+
+  const state = {
+    tier: null,
+    tierName: null,
+    prizeName: null,
+    natType: null
+  };
+
+  const NAT_LABELS = {
+    korean: '한국인',
+    foreigner_domestic: '외국인 (국내 거주)',
+    foreigner_overseas: '외국인 (해외 거주)'
+  };
+
+  function selectPrize(el, tierName, prizeName, tier) {
+    document.querySelectorAll('.prize-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    state.tier = tier;
+    state.tierName = tierName;
+    state.prizeName = prizeName;
+    document.getElementById('btn1').disabled = false;
+  }
+
+  function selectNat(el, natType) {
+    document.querySelectorAll('.nat-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    state.natType = natType;
+    document.getElementById('btn2').disabled = false;
+  }
+
+  function goStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step' + n).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function goToStep2() {
+    if (!state.tier) return;
+    goStep(2);
+  }
+
+  function goToStep3() {
+    if (!state.natType) return;
+    renderFormFields();
+    goStep(3);
+  }
+
+  function renderFormFields() {
+    const nat = state.natType;
+    document.getElementById('g_ssn').style.display = 'none';
+    document.getElementById('g_alien').style.display = 'none';
+    document.getElementById('g_passport').style.display = 'none';
+    document.getElementById('g_addr').style.display = 'none';
+
+    if (nat === 'korean') {
+      document.getElementById('g_ssn').style.display = 'block';
+    } else if (nat === 'foreigner_domestic') {
+      document.getElementById('g_alien').style.display = 'block';
+      document.getElementById('g_addr').style.display = 'block';
+    } else if (nat === 'foreigner_overseas') {
+      document.getElementById('g_passport').style.display = 'block';
+      document.getElementById('g_addr').style.display = 'block';
+    }
+  }
+
+  function goToConfirm() {
+    const nat = state.natType;
+    const name = document.getElementById('f_name').value.trim();
+    const org = document.getElementById('f_org').value.trim();
+    const phone = document.getElementById('f_phone').value.trim();
+
+    const missing = [];
+    if (!name) missing.push('이름');
+    if (!org) missing.push('소속');
+    if (!phone) missing.push('전화번호');
+
+    if (nat === 'korean') {
+      if (!document.getElementById('f_ssn').value.trim()) missing.push('주민등록번호');
+    } else if (nat === 'foreigner_domestic') {
+      if (!document.getElementById('f_alien').value.trim()) missing.push('외국인등록번호');
+      if (!document.getElementById('f_addr').value.trim()) missing.push('주소');
+    } else if (nat === 'foreigner_overseas') {
+      if (!document.getElementById('f_passport').value.trim()) missing.push('여권번호');
+      if (!document.getElementById('f_addr').value.trim()) missing.push('주소');
+    }
+
+    if (missing.length > 0) {
+      document.getElementById('form_error').textContent = missing.join(', ') + ' 항목을 입력해 주세요.';
+      return;
+    }
+    document.getElementById('form_error').textContent = '';
+
+    // 강조 카드
+    document.getElementById('summary_highlight').innerHTML =
+      `<div class="summary-highlight-tier">${state.tierName}</div>
+       <div class="summary-highlight-prize">${state.prizeName}</div>`;
+
+    // 상세 카드
+    const rows = [
+      ['국적/유형', NAT_LABELS[nat]],
+      ['이름', name],
+      ['소속', org],
+      ['전화번호', phone],
+    ];
+    if (nat === 'korean') {
+      rows.push(['주민등록번호', maskId(document.getElementById('f_ssn').value.trim())]);
+    } else if (nat === 'foreigner_domestic') {
+      rows.push(['외국인등록번호', maskId(document.getElementById('f_alien').value.trim())]);
+      rows.push(['주소', document.getElementById('f_addr').value.trim()]);
+    } else if (nat === 'foreigner_overseas') {
+      rows.push(['여권번호', document.getElementById('f_passport').value.trim()]);
+      rows.push(['주소', document.getElementById('f_addr').value.trim()]);
+    }
+
+    document.getElementById('summary_card').innerHTML = rows.map(([k, v]) =>
+      `<div class="summary-row">
+        <div class="summary-label">${k}</div>
+        <div class="summary-value">${v}</div>
+      </div>`
+    ).join('');
+
+    goStep(4);
+  }
+
+  function formatId(el) {
+    const digits = el.value.replace(/\D/g, '').slice(0, 13);
+    el.value = digits.length > 6 ? digits.slice(0, 6) + '-' + digits.slice(6) : digits;
+  }
+
+  function maskId(val) {
+    // 뒷자리 마스킹 표시 (확인 화면에서 전체 노출 대신 일부 마스킹)
+    if (!val) return '';
+    const parts = val.split('-');
+    if (parts.length === 2) return parts[0] + '-' + parts[1].slice(0, 1) + '******';
+    return val.slice(0, 6) + '-' + val.slice(6, 7) + '******';
+  }
+
+  async function submitForm() {
+    const nat = state.natType;
+    const payload = {
+      tier: state.tier,
+      tierName: state.tierName,
+      prizeName: state.prizeName,
+      natType: nat,
+      name: document.getElementById('f_name').value.trim(),
+      org: document.getElementById('f_org').value.trim(),
+      phone: document.getElementById('f_phone').value.trim(),
+      ssn: nat === 'korean' ? document.getElementById('f_ssn').value.trim() : '',
+      alienReg: nat === 'foreigner_domestic' ? document.getElementById('f_alien').value.trim() : '',
+      passport: nat === 'foreigner_overseas' ? document.getElementById('f_passport').value.trim() : '',
+      address: nat !== 'korean' ? document.getElementById('f_addr').value.trim() : ''
+    };
+
+    document.getElementById('loading').classList.add('show');
+
+    try {
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+        headers: { 'Content-Type': 'text/plain' }
+      });
+      const json = await res.json();
+      document.getElementById('loading').classList.remove('show');
+
+      if (json.success === false) {
+        alert(json.error || '제출 중 오류가 발생했습니다.');
+      } else {
+        goStep(5);
+      }
+    } catch (e) {
+      document.getElementById('loading').classList.remove('show');
+      alert('제출 중 오류가 발생했습니다. 네트워크를 확인하고 다시 시도해 주세요.');
+    }
+  }
+</script>
+
+</body>
+</html>
